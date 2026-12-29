@@ -20,5 +20,21 @@ Click the Add Integration button and search for "FollowMe by IR" integration.
 | Parameter | Description |
 | --- | --- | 
 | scan_interval | parameter defining the time interval with which the IR code is sent | 
-| temperature_entity_id | is a entity_id of the temperature sensor |
 | ir_blaster_ieee | is a zigbee ieee of Zosung IR Blaster ZS06 (zigbee IR blaster) device |
+
+After setup, the integration provides a **temperature source** select entity
+listing available sensor entities. Choose the source there after setup. An
+automation can change it with
+the `select.select_option` action:
+
+```yaml
+action: select.select_option
+target:
+  entity_id: select.followme_by_ir_temperature_source
+data:
+  option: sensor.other_temperature
+```
+
+Use the actual select entity ID shown in Home Assistant if it differs from the
+example. Changing the selection updates the integration setting and reloads the
+integration.
