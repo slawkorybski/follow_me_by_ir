@@ -15,15 +15,13 @@ from homeassistant.helpers.selector import (CountrySelector,
                                             SelectSelectorConfig,
                                             SelectSelectorMode)
 
-from .const import (DOMAIN, CONF_SCAN_INTERVAL, CONF_IR_BLASTER_IEEE,
-                    CONF_TEMPERATURE_ENTITY_ID)
+from .const import DOMAIN, CONF_SCAN_INTERVAL, CONF_IR_BLASTER_IEEE
 
 logger = logging.getLogger(__name__)
 
 _DEFAULT_OPTIONS = {
     CONF_SCAN_INTERVAL: 60,
     CONF_IR_BLASTER_IEEE: "00:00:00:00:00:00:00:00",
-    CONF_TEMPERATURE_ENTITY_ID: "sensor.temperature"
 }
 
 
@@ -55,8 +53,6 @@ class FollowMeConfigFlow(ConfigFlow, domain=DOMAIN):
                          default=user_input.get(CONF_SCAN_INTERVAL, _DEFAULT_OPTIONS[CONF_SCAN_INTERVAL])): vol.All(vol.Coerce(int), vol.Range(min=5, max=180)),
             vol.Required(CONF_IR_BLASTER_IEEE,
                          description={"suggested_value": user_input.get(CONF_IR_BLASTER_IEEE, _DEFAULT_OPTIONS[CONF_IR_BLASTER_IEEE] )}): cv.string,
-            vol.Required(CONF_TEMPERATURE_ENTITY_ID,
-                         description={"suggested_value": user_input.get(CONF_TEMPERATURE_ENTITY_ID, _DEFAULT_OPTIONS[CONF_TEMPERATURE_ENTITY_ID] )}): cv.string,
         })
 
         return self.async_show_form(step_id="user", data_schema=data_schema)
@@ -82,15 +78,15 @@ class FollowMeOptionsFlow(OptionsFlow):
         if user_input is not None:
             logger.info(f"FollowMeOptionsFlow user_input: {user_input}")
             
-            # Confusingly, data argument in OptionsFlow is passed to async_setup_entry in the options member
-            return self.async_create_entry(title=f"{DOMAIN}", data=user_input)
+            # Preserve the source selected through the select entity.
+            options = {**self._config_entry.options, **user_input}
+            return self.async_create_entry(title=f"{DOMAIN}", data=options)
 
         logger.info(f"FollowMeOptionsFlow data: {self._config_entry.data}, options: {self._config_entry.options}")
 
         OPTIONS_SCHEMA = vol.Schema({
             vol.Required(CONF_SCAN_INTERVAL): vol.All(vol.Coerce(int), vol.Range(min=5, max=180)),
             vol.Required(CONF_IR_BLASTER_IEEE): cv.string,
-            vol.Required(CONF_TEMPERATURE_ENTITY_ID): cv.string,
         })
         
         return self.async_show_form(

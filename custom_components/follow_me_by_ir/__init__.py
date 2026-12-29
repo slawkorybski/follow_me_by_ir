@@ -16,6 +16,7 @@ from .device import Device
 _LOGGER = logging.getLogger(__name__)
 _PLATFORMS = [
     Platform.SENSOR,
+    Platform.SELECT,
     Platform.SWITCH
 ]
 
